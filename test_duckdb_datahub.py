@@ -146,15 +146,16 @@ def create_ingestion_recipe(db_path):
     platform: duckdb
 
 sink:
-  type: datahub-rest
+  type: file
   config:
-    server: "http://localhost:8080"
+    filename: "metadata_output.json"
 """
     
     with open("ingestion_recipe.yaml", "w") as f:
         f.write(recipe_content)
     
     print("✅ Ingestion recipe created: ingestion_recipe.yaml")
+    print("   (configured to write metadata to file)")
     return "ingestion_recipe.yaml"
 
 def run_datahub_ingestion(recipe_file):

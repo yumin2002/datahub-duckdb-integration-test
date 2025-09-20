@@ -52,52 +52,19 @@ pip install -r requirements.txt
 
 # Setup DataHub
 echo ""
-echo "🐳 Setting up DataHub with Docker..."
-echo "====================================="
+echo "🚀 Starting DataHub with CLI quickstart..."
+echo "=========================================="
 
 # Check if DataHub is already running
-if docker ps | grep -q "datahub-gms-quickstart-1"; then
+if curl -s http://localhost:8080/health > /dev/null 2>&1; then
     echo "✅ DataHub is already running!"
 else
-    echo "🔄 Starting DataHub containers..."
+    echo "🔄 Starting DataHub quickstart..."
+    echo "   This will start DataHub in the background..."
     
-    # Create a simple docker-compose.yml for DataHub
-    cat > docker-compose.yml << 'EOF'
-version: '3.8'
-services:
-  datahub-gms:
-    image: acryldata/datahub-gms:v1.2.0
-    ports:
-      - "8080:8080"
-    environment:
-      - DATAHUB_ROOT_MONITORING_EMITTER_TYPE=noop
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
-
-  datahub-frontend:
-    image: acryldata/datahub-frontend-react:v1.2.0
-    ports:
-      - "9002:9002"
-    environment:
-      - REACT_APP_GMS_HOST=localhost
-      - REACT_APP_GMS_PORT=8080
-    depends_on:
-      datahub-gms:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9002/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
-EOF
-
-    # Start DataHub containers
-    docker-compose up -d
+    # Start DataHub quickstart in background
+    nohup datahub docker quickstart > datahub.log 2>&1 &
+    DATAHUB_PID=$!
     
     echo "⏳ Waiting for DataHub to be ready..."
     echo "   This may take 2-3 minutes on first run..."
@@ -107,7 +74,7 @@ EOF
     counter=0
     while [ $counter -lt $timeout ]; do
         if curl -s http://localhost:8080/health > /dev/null 2>&1; then
-            echo "✅ DataHub GMS is ready!"
+            echo "✅ DataHub is ready!"
             break
         fi
         echo -n "."
@@ -117,7 +84,8 @@ EOF
     
     if [ $counter -ge $timeout ]; then
         echo "❌ DataHub failed to start within 3 minutes"
-        echo "   Check logs with: docker-compose logs"
+        echo "   Check logs with: cat datahub.log"
+        echo "   Or try: datahub dockerquickstart"
         exit 1
     fi
 fi
@@ -136,4 +104,5 @@ echo "To run the test script, run:"
 echo "  python test_duckdb_datahub.py"
 echo ""
 echo "To stop DataHub, run:"
-echo "  docker-compose down"
+echo "  datahub docker quickstart --stop"
+echo "  # Or manually: docker-compose -f ~/.datahub/quickstart/docker-compose.yml down"

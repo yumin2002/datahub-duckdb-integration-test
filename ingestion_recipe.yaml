@@ -1,0 +1,10 @@
+source:
+  type: sqlalchemy
+  config:
+    connect_uri: "duckdb:////Users/yuhanmin/Desktop/test/test_database.duckdb"
+    platform: duckdb
+
+sink:
+  type: file
+  config:
+    filename: "metadata_output.json"
